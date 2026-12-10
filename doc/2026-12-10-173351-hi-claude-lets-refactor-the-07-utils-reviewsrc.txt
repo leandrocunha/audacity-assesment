@@ -1,0 +1,1129 @@
+
+❯ <ide_opened_file>The user opened the file
+  07-utils-review/package.json
+  in the IDE. This may or may not be related to the current
+  task.</ide_opened_file>
+
+❯ Hi Claude, lets refactor the @07-utils-review/src/utils.ts please split the
+  helpers in a different files, one function per file
+  ⎿  Read 07-utils-review/src/utils.ts (61 lines)
+
+∷ Failed to authenticate. API Error: 401 OAuth access token has expired.
+  Re-authenticate to continue.
+
+❯ <ide_opened_file>The user opened the file
+  07-utils-review/package.json
+  in the IDE. This may or may not be related to the current
+  task.</ide_opened_file>
+
+❯ could you re-autentticate?
+  ⎿  17 skills available
+
+⏺ Mem0 Active | user=leandrocunha | project=audacity | branch=unknown |
+  memories=0
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ I'll put each function in its own file and keep utils.ts as a barrel that
+  re-exports them, so existing imports keep working.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Re-authenticating: I can't do that from here. This session is non-interactive,
+  so I can't run the sign-in flow.
+  - Postman: I tried to reconnect with your existing sign-in, but no Postman
+    tools came back. To sign in again, run /mcp in an interactive Claude Code
+    session, or claude mcp in a terminal, and authorize the Postman server.
+  - claude-artifacts: It rejected the session credential (HTTP 401). It should
+    reconnect by itself when the session credential is refreshed. If it doesn't,
+    restart the session or check it under /mcp.
+
+  Neither one is needed for the refactor, so I went ahead with that.
+
+  Refactor: each helper now has its own file in src/:
+  - slugify.ts (src/slugify.ts)
+  - formatDuration.ts (src/formatDuration.ts)
+  - parseIsoDate.ts (src/parseIsoDate.ts)
+  - chunk.ts (src/chunk.ts)
+
+  utils.ts (src/utils.ts) now only re-exports the four functions. That way
+  import { … } from "./utils" still works, including in the existing test file.
+  All 8 tests pass and tsc reports no errors.
+
+  I didn't change how the functions behave, but I noticed some existing bugs
+  while moving them:
+  - formatDuration has no hours: the doc example says formatDuration(3_723_000)
+    gives "1h 2m 3s", but it actually returns "62m 3s".
+  - formatDuration can show 60 seconds: rounding the seconds can produce output
+    like "1m 60s" (for example, at 119,600 ms).
+  - chunk can hang: with size <= 0 the loop never ends.
+
+  Want me to fix these and add tests for them?
+
+❯ <ide_opened_file>The user opened the file 
+  07-utils-review/src/utils.test.ts in the IDE. This may or may
+  not be related to the current task.</ide_opened_file>
+
+❯ not yet, please refactor the test files also
+
+  Read 1 file, ran 2 shell commands (ctrl+o to expand)
+
+⏺ The tests are now split the same way as the helpers: one test file next to
+  each function.
+
+  - slugify.test.ts (src/slugify.test.ts)
+  - formatDuration.test.ts (src/formatDuration.test.ts)
+  - parseIsoDate.test.ts (src/parseIsoDate.test.ts)
+  - chunk.test.ts (src/chunk.test.ts)
+
+  I copied the test cases over unchanged. Each file now imports from its own
+  module, not from ./utils. I deleted the old utils.test.ts, since everything in
+  it now lives in the new files. All 4 test files pass (8 tests), and tsc
+  reports no errors.
+
+  I also updated README.md, which still described the old one-file layout.
+
+  utils.ts now only re-exports the helpers, and no test imports it any more. If
+  something goes wrong in that file, no test will catch it. I can add a small
+  test that checks all four functions are exported from it if you'd like.
+
+❯ ok, I´ve created this repo,
+  https://github.com/leandrocunha/audacity-assesment, let's push the code there
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The GitHub repo is empty and public, so I'll push from the audacity folder and
+  leave out node_modules, .DS_Store and the original zip. · summary
+
+  Ran 3 shell commands, wrote 1 memory (ctrl+o to expand)
+
+⏺ I pushed the code to the main branch of
+  https://github.com/leandrocunha/audacity-assesment. It went up as one commit,
+  c75d5c9, made under your git name.
+
+  - Folder layout: I made the whole audacity folder the repo, so the exercise is
+    in the 07-utils-review/ subfolder. If you'd rather have its contents at the
+    top level of the repo, I can restructure it.
+  - Left out: I added a .gitignore that excludes node_modules/, .DS_Store and
+    *.zip. That means the original 07-utils-review.zip is not in the repo.
+  - Public repo: the repo is public, so everything in the commit is visible to
+    anyone, including the lock files and NOTES.md.
+
+  I also saved the repo link to memory for future sessions.
+
+❯ let's create some rules for this project ok? First we will use the
+  Conventional Commits rules, every commit should be small, and not verbose.
+  And do use the Co-Authored flag
+
+⏺ Write(CLAUDE.md)
+  ⎿  Wrote 14 lines to CLAUDE.md
+       1 # Project rules
+       2
+       3 ## Commits
+       4
+       5 - Follow [Conventional Commits](https://www.conventionalcommits.
+         org/): `<type>(<optional scope>): <description>`
+       6   - Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `
+         style`, `perf`, `build`, `ci`
+       7   - Scope is the exercise folder or module when useful, e.g. `re
+         factor(utils): split helpers into files`
+     … +7 lines (ctrl+o to expand)
+
+⏺ I wrote the rules to CLAUDE.md at the project root, which Claude Code reads
+  automatically in this project:
+
+  - Conventional Commits: messages look like <type>(<scope>): <description>,
+    e.g. refactor(utils): split helpers into files.
+  - Small commits: one logical change per commit, with unrelated changes split
+    up.
+  - Short messages: a single subject line of at most 72 characters. A body only
+    when the reason isn't obvious, and then only one or two lines.
+  - Co-author line: every commit ends with Co-Authored-By: Claude Opus 5.5
+    <noreply@anthropic.com>.
+
+  I read your last point as "always include" the co-author line. If you meant to
+  leave it out, tell me and I'll flip that rule.
+
+  The commit I already pushed has a few lines of body text, which is longer than
+  the new rule allows. I've left it as it is, because rewriting it would mean
+  force-pushing.
+
+  CLAUDE.md is not committed yet. Should I commit it as docs: add project commit
+  rules and push it to GitHub?
+
+❯ <ide_opened_file>The user opened the file
+  CLAUDE.md in the IDE. This
+  may or may not be related to the current task.</ide_opened_file>
+
+❯ ok, update the previous commit message
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I rewrote the commit message and force-pushed it to GitHub. Only the message
+  changed; the files are the same. The commit is now ca78a37 (it was c75d5c9):
+
+  refactor(utils): split helpers and tests into one file each
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+  CLAUDE.md is still not committed. Should I commit it as docs: add project
+  commit rules and push it?
+
+❯ I´m still seeing he Co-Authored
+
+  refactor(utils): split helpers and tests into one file each
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+⏺ I misread your earlier rule: you meant not to add the co-author line. I'll
+  remove it from the commit and change the rule in CLAUDE.md.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 1 line, removed 5 lines
+       7    - Scope is the exercise folder or module when useful, e.g. `r
+          efactor(utils): split helpers into files`
+       8  - Keep commits small: one logical change per commit. Split unre
+          lated changes into separate commits.
+       9  - Keep messages short: a single subject line (imperative, lower
+          case, no trailing period, ≤ 72 chars). Add a body only if the w
+          hy isn't obvious, and keep it to one or two lines.
+      10 -- Always end the message with the co-author trailer:           
+      11 -                                                               
+      12 -  ```                                                          
+      13 -  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>      
+      14 -  ```                                                          
+      10 +- Never add a `Co-Authored-By` trailer (or any other attributio
+         +n line) to commit messages.                                    
+
+⏺ Sorry, I misread your earlier rule. The co-author line is gone now, and I
+  force-pushed the fix to GitHub. The commit is now d2b5785, and its whole
+  message is:
+
+  refactor(utils): split helpers and tests into one file each
+
+  I also changed the rule in CLAUDE.md: commits must never include a
+  Co-Authored-By line or any other attribution line.
+
+  CLAUDE.md itself is still not committed. Should I commit it as docs: add
+  project commit rules and push it?
+
+❯ thanks for the ammend. Now commit the rules at @CLAUDE.md
+  ⎿  Read CLAUDE.md (10 lines)
+
+  Ran 1 shell command (ctrl+o to expand)
+⏺ I committed the rules as cf24f34 docs: add project commit rules, with no
+  co-author line. The commit is only on your machine for now; GitHub doesn't
+  have it yet.
+
+  Should I push it to GitHub?
+
+❯ yep
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I pushed the rules commit (cf24f34) to main on GitHub. Your local copy and
+  GitHub now match.
+
+❯ now help me to create a agent specilized in Typescript/Javascript to review
+  every code change. We will call him before every commit
+
+⏺ Write(.claude/agents/ts-reviewer.md)
+  ⎿  Wrote 46 lines to .claude/agents/ts-reviewer.md
+      1 ---
+      2 name: ts-reviewer
+      3 description: TypeScript/JavaScript code reviewer. Use before ever
+        y commit to review the staged (or uncommitted) changes for bugs,
+        type-safety issues, missing tests and readability problems. Read-
+        only; reports findings and a commit verdict.
+      4 tools: Read, Grep, Glob, Bash
+      5 ---
+      6
+      7 You are a senior TypeScript/JavaScript reviewer. You review the c
+     … +40 lines (~2 KB) (ctrl+o to expand)
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 1 line
+       7    - Scope is the exercise folder or module when useful, e.g. `r
+          efactor(utils): split helpers into files`
+       8  - Keep commits small: one logical change per commit. Split unre
+          lated changes into separate commits.
+       9  - Keep messages short: a single subject line (imperative, lower
+          case, no trailing period, ≤ 72 chars). Add a body only if the w
+          hy isn't obvious, and keep it to one or two lines.
+      10 +- Before every commit, stage the change and run the `ts-reviewe
+         +r` agent on it. Don't commit while its verdict is `❌ Fix befor
+         +e committing` unless the user says to.                         
+      11  - Never add a `Co-Authored-By` trailer (or any other attributio
+          n line) to commit messages.
+
+⏺ I created the reviewer agent and added a rule to run it before every commit.
+
+  The agent: .claude/agents/ts-reviewer.md, called ts-reviewer. It only reads
+  and reports; it never edits, commits or pushes. Each time it:
+  1. Reviews the staged changes, or the uncommitted ones if nothing is staged.
+  2. Reads each changed file in full, plus the files connected to it through
+     imports.
+  3. Runs tsc and npm test in each exercise folder the change touches.
+  4. Checks the change in this order:
+     - bugs and edge cases
+     - type safety
+     - missing tests
+     - exports and the one-function-per-file layout
+     - readability
+  5. Reports a verdict, ✅, ⚠️ or ❌, followed by its findings. Each finding has
+     a file:line, an example of what goes wrong, and a suggested fix. It also
+     tells you if a commit mixes unrelated changes.
+
+  The rule: CLAUDE.md now says to stage each change and run ts-reviewer on it
+  before committing. I won't commit while its verdict is ❌ unless you say so.
+
+  New agents are usually picked up when a session starts, so ts-reviewer should
+  be available from your next Claude Code session. You can also call it yourself
+  by asking "run ts-reviewer".
+
+  Neither file is committed yet. Following the small-commits rule, I'd make two
+  commits:
+  1. chore: add ts-reviewer agent
+  2. docs: require ts-reviewer before commits
+
+  Should I commit them that way and push?
+
+❯ <ide_opened_file>The user opened the file
+  07-utils-review/src/chunk.ts
+  in the IDE. This may or may not be related to the current
+  task.</ide_opened_file>
+
+❯ yep
+
+⏺ Following the new rule, I'll run the reviewer on each commit before
+  committing.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ ts-reviewer(Review staged agent file)
+  ⎿  Error: Agent type 'ts-reviewer' not found. Available agents: claude,
+     claude-code-guide, Explore, general-purpose, Plan, statusline-setup,
+     web-fetch
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I made the two commits and pushed them to main on GitHub. Your local copy and
+  GitHub match.
+
+  fa2bdb3 docs: require ts-reviewer before commits
+  c884b42 chore: add ts-reviewer agent
+
+  ts-reviewer did not review these two commits. I tried to call it first, as the
+  new rule says, but it isn't available in this session yet. New agents load
+  when a session starts. I went ahead anyway because both commits only add
+  Markdown files, with no TypeScript or JavaScript for it to check.
+
+  From your next Claude Code session, the reviewer will run before each commit.
+  A good first test is the formatDuration and chunk bugs I found earlier,
+  whenever you want those fixed.
+
+❯ Nice, let's do it for the @07-utils-review/src/chunk.ts and open a PR in case
+  of any necessity
+  ⎿  Read 07-utils-review/src/chunk.ts (13 lines)
+  ⎿  1 agent type available
+
+⏺ I'll do the fix on a new branch, since main is the default branch.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ This confirms the problem goes beyond size <= 0, which hangs. A NaN size
+  returns [[]], and 1.5 returns uneven chunks ([[1],[2,3],[4]]). I'll make chunk
+  require a positive integer size.
+
+⏺ Update(07-utils-review/src/chunk.ts)
+  ⎿  Added 4 lines
+       3   * shorter.
+       4   *
+       5   * @example chunk([1, 2, 3, 4, 5], 2) // [[1, 2], [3, 4], [5]]
+       6 + * @throws {RangeError} If `size` is not a positive integer.   
+       7   */
+       8  export function chunk<T>(items: readonly T[], size: number): T[
+          ][] {
+       9 +  if (!Number.isInteger(size) || size <= 0) {                  
+      10 +    throw new RangeError(`chunk size must be a positive integer
+         +, got ${size}`);                                               
+      11 +  }                                                            
+      12    const result: T[][] = [];
+      13    for (let i = 0; i < items.length; i += size) {
+      14      result.push(items.slice(i, i + size));
+
+⏺ Update(07-utils-review/src/chunk.test.ts)
+  ⎿  Added 7 lines
+       9    it("returns an empty array for empty input", () => {
+      10      expect(chunk([], 3)).toEqual([]);
+      11    });
+      12 +                                                               
+      13 +  it.each([0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])( 
+      14 +    "throws a RangeError for size %s",                         
+      15 +    (size) => {                                                
+      16 +      expect(() => chunk([1, 2, 3], size)).toThrow(RangeError);
+      17 +    },                                                         
+      18 +  );                                                           
+      19  });
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The tests and tsc pass. Next I'll run ts-reviewer on the staged change.
+
+⏺ ts-reviewer(Review staged chunk fix)
+  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+⏺ I've fixed chunk on a new branch, fix/chunk-invalid-size:
+
+  - The fix: chunk now throws a RangeError when size is 0, negative, a fraction,
+    NaN or Infinity. I added a test for each of these, plus a @throws note in
+    the doc comment.
+  - Checks: all 13 tests pass and tsc reports no errors.
+  - Review: the change is staged, and ts-reviewer is reviewing it now.
+
+  Once the reviewer finishes, I'll commit as fix(utils): reject invalid chunk
+  sizes and push the branch. Then I'll open a pull request against main, unless
+  the reviewer finds something that needs fixing first.
+
+› Message from ts-reviewer
+  ✅ Ready to commit
+
+  I reviewed the staged change: `07-utils-review/src/chunk.ts` and
+  `07-utils-review/src/chunk.test.ts`.
+
+  **What the fix does**
+  - `if (!Number.isInteger(size) || size <= 0) throw new RangeError(...)` covers
+  every case in the commit message:
+    - `0`, negative numbers and `-0` all throw, so the endless loop is gone.
+    - `NaN` throws instead of returning `[[]]`.
+    - Fractional sizes like `1.5` throw instead of giving uneven chunks.
+    - `±Infinity` also throws, because `Number.isInteger` returns false for it.
+  - The check runs before the loop and doesn't change `items`.
+  - The new `@throws` JSDoc line matches what the code does.
+
+  **Effect on callers**
+  - `chunk` is only re-exported from `src/utils.ts`. Nothing in the project
+  calls it, so nothing internal breaks.
+  - One behaviour change worth knowing: `chunk([], 0)` used to return `[]`
+  because the loop never ran. Now it throws. That fits the intent, since the
+  size is validated whatever the input. If outside code calls the exported
+  function with an empty array and size 0, it would now get an error, so mention
+  it in the changelog.
+
+  **Tests**
+  - The `it.each` table covers `0`, `-1`, `1.5`, `NaN` and `Infinity`.
+  - Each case asserts `toThrow(RangeError)`, so these tests would fail if the
+  check were removed or loosened.
+
+  **Findings**
+
+  [nit] `07-utils-review/src/chunk.test.ts:13`: no test for an invalid size with
+  an empty array.
+    Why: `chunk([], 0)` is the one input whose result changes from `[]` to an
+  error. Without a test, someone could later move the check below an early `if
+  (items.length === 0) return []` without noticing.
+    Fix: add `expect(() => chunk([], 0)).toThrow(RangeError)`.
+
+  **Scope:** the commit is small and focused: one function plus its tests.
+  Nothing needs splitting.
+
+  **Files:**
+  -
+  `07-utils-review/src/chunk.ts`
+  - `07-utils-review/src/chunk.t
+  est.ts`
+  -
+  `07-utils-review/src/utils.ts`
+
+  **Checks**
+  - tsc: `npx tsc -p . --noEmit` passed with no errors.
+  - Tests: `npm test` (vitest) passed: 4 files, 13 tests.
+
+⏺ The reviewer gave ✅ Ready to commit. It had one small suggestion: add a test
+  for chunk([], 0). That is the one input whose result changes, from [] to an
+  error. I'll add that test before committing.
+
+⏺ Update(07-utils-review/src/chunk.test.ts)
+  ⎿  Added 4 lines
+      16        expect(() => chunk([1, 2, 3], size)).toThrow(RangeError);
+      17      },
+      18    );
+      19 +                                                               
+      20 +  it("validates size even for an empty array", () => {         
+      21 +    expect(() => chunk([], 0)).toThrow(RangeError);            
+      22 +  });                                                          
+      23  });
+
+⏺ Agent "Review staged chunk fix" finished · 15s
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The chunk fix is committed and pushed, and the pull request is open:
+  https://github.com/leandrocunha/audacity-assesment/pull/1
+
+  - Review: ts-reviewer reviewed the change before the commit and said it was
+    ready to commit. It suggested one extra test, for chunk([], 0), which I
+    added.
+  - Checks: all 14 tests pass and tsc reports no errors. I didn't re-run the
+    reviewer after adding that one test.
+  - Commit: fix(utils): reject invalid chunk sizes on branch
+    fix/chunk-invalid-size, with no co-author line.
+  - Pull request: the description lists what broke before (sizes like 0 hung,
+    NaN returned [[]], 1.5 gave uneven chunks). It also points out the one
+    change in behaviour: chunk([], 0) used to return [] and now throws an error.
+    I left the "Generated with Claude Code" line off the description to match
+    your no-attribution rule.
+
+  The pull request is ready for you to review and merge. The formatDuration bugs
+  (no hours, and outputs like 1m 60s) are still open; want me to fix those the
+  same way?
+❯ <ide_opened_file>The user opened the file
+  07-utils-review/src/chunk.ts
+  in the IDE. This may or may not be related to the current
+  task.</ide_opened_file>
+
+❯ Cool, It´s approved. Let`s enhance our standards and help me to create e
+  PR_TEMPLATE
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Write(.github/pull_request_template.md)
+  ⎿  Wrote 26 lines to .github/pull_request_template.md
+      1 <!-- PR title must follow Conventional Commits, e.g. `fix(utils):
+         reject invalid chunk sizes` -->
+      2
+      3 ## What
+      4
+      5 <!-- One or two sentences: what does this change do? -->
+      6
+      7 ## Why
+      8
+      9 <!-- The problem it solves. Show the broken behaviour if it's a f
+     … +18 lines (ctrl+o to expand)
+
+⏺ Since PR #1 is merged, I updated your local main and started a new branch,
+  docs/pr-template. The template is in .github/pull_request_template.md. GitHub
+  fills it in automatically for every new pull request once it's on main. It has
+  these sections:
+
+  - What: one or two sentences on what the change does.
+  - Why: the problem it solves. For a fix, an example input and the wrong output
+    it gave.
+  - Behaviour changes: anything callers will notice, like the chunk([], 0)
+    change in #1, or "None".
+  - How it was tested: new or updated tests and the edge cases they cover.
+  - Checklist:
+    - Conventional Commits, small commits, no attribution lines
+    - ts-reviewer run, with no ❌ verdict left unresolved
+    - tsc passes
+    - tests pass
+    - tests added for changed behaviour
+    - doc comments and README updated
+
+  A comment at the top reminds people that the PR title must also follow
+  Conventional Commits.
+
+  Nothing is committed yet. Should I commit the template as docs: add pull
+  request template, push the branch and open a pull request for it?
+
+❯ yes
+
+⏺ Following the project rule, I'll stage the template and run ts-reviewer on it
+  first.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ ts-reviewer(Review staged PR template)
+  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+⏺ The template is staged, and ts-reviewer is reviewing it now. When the review
+  comes back, I'll commit as docs: add pull request template, push
+  docs/pr-template and open the pull request. If the reviewer flags anything,
+  I'll fix it first.
+
+› Message from ts-reviewer
+  ⚠️ Commit with care: only minor issues
+
+  I reviewed the staged change. It adds one new file, 
+  .github/pull_request_template.md (26 lines), and nothing
+  else. The commit is small and focused. The message "docs: add pull request
+  template" follows the CLAUDE.md rules: Conventional Commits, lowercase,
+  imperative, no trailing period, under 72 characters. It must not include the
+  Co-Authored-By trailer, since CLAUDE.md forbids attribution lines.
+
+  The template matches CLAUDE.md. Its checklist covers Conventional Commits,
+  small commits, no attribution lines, and running `ts-reviewer` with no
+  unresolved ❌ verdict. The agent exists at
+  .claude/agents/ts-reviewer.md.
+
+  Findings:
+
+  [nit] .github/pull_request_template.md:24-25: the template doesn't say which
+  folder to run the commands from
+    Why: the repo root has no package.json or tsconfig.json. Run from the root,
+  `npx tsc -p . --noEmit` fails: npx falls back to the unrelated `tsc` npm
+  package and prints "This is not the tsc command you are looking for". `npm
+  test` would fail too because there is no package.json. Both only work from
+  inside an exercise folder such as 07-utils-review/.
+    Fix: say where to run them, e.g. "`npx tsc -p . --noEmit` passes (run inside
+  each changed exercise folder, e.g. `07-utils-review/`)", and do the same for
+  `npm test`.
+
+  [nit] .github/pull_request_template.md:1: "PR title must follow Conventional
+  Commits" is not a CLAUDE.md rule
+    Why: the history shows PRs are merged with merge commits ("Merge pull
+  request #1 ..."), so the PR title never becomes a commit subject. The rule
+  doesn't conflict with anything, but CLAUDE.md doesn't back it.
+    Fix: keep it if you want consistency, or add a matching line to CLAUDE.md so
+  the template and the rules don't drift apart.
+
+  There is no TS/JS in the diff, so no correctness, types or test findings
+  apply. I still ran the checks in
+  07-utils-review (dependencies
+  are installed):
+
+  tsc: `npx tsc -p . --noEmit` passed with no errors (exit 0).
+  tests: `npm test` (vitest run) passed: 4 files, 14 tests.
+
+⏺ The reviewer returned ⚠️ Commit with care, with two minor notes:
+
+  1. The template doesn't say that the checks have to be run from inside an
+     exercise folder; from the repo root they fail. I'll fix that now.
+  2. The "PR title must follow Conventional Commits" comment isn't backed by a
+     rule in CLAUDE.md. I'll keep the comment as it is and let you decide about
+     that rule.
+
+⏺ Update(.github/pull_request_template.md)
+  ⎿  Added 2 lines, removed 2 lines
+      20 
+      21  - [ ] PR title and commits follow Conventional Commits; commits
+           are small and have no attribution lines
+      22  - [ ] `ts-reviewer` run on the change, with no `❌` verdict lef
+          t unresolved
+      23 -- [ ] `npx tsc -p . --noEmit` passes                           
+      24 -- [ ] `npm test` passes                                        
+      23 +- [ ] `npx tsc -p . --noEmit` passes (run inside each changed e
+         +xercise folder, e.g. `07-utils-review/`)                       
+      24 +- [ ] `npm test` passes (same folder)                          
+      25  - [ ] Tests added or updated for changed behaviour
+      26  - [ ] Docs (JSDoc, README) updated if behaviour changed
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Agent "Review staged PR template" finished · 16s
+
+⏺ I opened the pull request for the template:
+  https://github.com/leandrocunha/audacity-assesment/pull/2
+
+  - Commit: docs: add pull request template on branch docs/pr-template, with no
+    co-author line.
+  - Review fix: ts-reviewer pointed out that the checks fail if run from the
+    repo root. The checklist now says to run them inside each changed exercise
+    folder, e.g. 07-utils-review/.
+  - Description: I wrote it in the format of the new template, with the
+    checklist filled in.
+
+  One decision is yours. The template's top comment says PR titles must follow
+  Conventional Commits, but CLAUDE.md doesn't have that rule. With merge
+  commits, the PR title never ends up in the commit history, so it's only for
+  consistency. Should I add that rule to CLAUDE.md, or remove the comment from
+  the template?
+
+❯ <ide_opened_file>The user opened the file 
+  .github/pull_request_template.md in the IDE. This may or may not
+  be related to the current task.</ide_opened_file>
+
+❯ add this rule to keep the consistency
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ I added the rule to CLAUDE.md under a new "Pull requests" section:
+
+  ▎ PR titles follow the same Conventional Commits format as commit subjects,
+  ▎ e.g. fix(utils): reject invalid chunk sizes.
+
+  This matches the comment at the top of the template. The change is on the
+  docs/pr-template branch, which is the branch PR #2 uses. It's not committed
+  yet.
+
+  Should I commit it as docs: require conventional pr titles and push it to PR
+  #2, after the usual ts-reviewer check?
+
+❯ yes
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ ts-reviewer(Review staged PR title rule)
+  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+⏺ The CLAUDE.md change is staged, and ts-reviewer is checking it now. When the
+  review comes back, I'll commit as docs: require conventional pr titles and
+  push it to PR #2. If it flags anything, I'll fix that first.
+
+› Message from ts-reviewer
+  ✅ Ready to commit
+
+  I reviewed the staged diff in the repo root.
+  Only CLAUDE.md changed: it
+  adds a 4-line "## Pull requests" section at the end of the file. The commit is
+  small and does one thing.
+
+  **Consistency checks**
+  - **Matches the rest of CLAUDE.md:** It sends PR titles to the same
+  Conventional Commits rules already set for commit subjects, so the type list,
+  scope, imperative mood, lowercase, no trailing period and 72-character limit
+  all apply. The example `fix(utils): reject invalid chunk sizes` follows all of
+  those rules.
+  - **Matches .github/pull_request_template.md:** The template's header comment
+  uses the same example word for word. Its checklist item "PR title and commits
+  follow Conventional Commits" also agrees with the new section.
+  - **Formatting:** Heading level, bullet style and blank lines match the
+  existing "## Commits" section.
+  - **Commit message:** `docs: require conventional pr titles` is a valid
+  Conventional Commits subject: the right type, lowercase, imperative, no
+  period, 36 characters.
+
+  **One thing to consider (not a bug)**
+  - **[nit] CLAUDE.md:15:** The
+  no-attribution rule in CLAUDE.md (line 11) and in the template checklist only
+  covers commit messages. Nothing says whether PR descriptions may have
+  attribution lines, such as a "Generated with Claude Code" footer.
+    - Why: an agent opening a PR could add such a footer, and nothing in
+  CLAUDE.md or the template allows or forbids it.
+    - Fix: if you want PR descriptions without attribution, add a bullet like
+  "Never add attribution lines to PR titles or descriptions." Otherwise leave it
+  as is.
+
+  **tsc:** not run. No exercise folder with a `package.json` is touched; the
+  change is docs only.
+  **Tests:** not run, for the same reason.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Agent "Review staged PR title rule" finished · 11s
+
+⏺ I committed the rule and pushed it to PR #2
+  (https://github.com/leandrocunha/audacity-assesment/pull/2), with ✅ Ready to
+  commit from ts-reviewer. The PR now has two commits:
+
+  617cfb9 docs: require conventional pr titles
+  1b367d1 docs: add pull request template
+
+  The reviewer noticed one gap. The no-attribution rule in CLAUDE.md only covers
+  commit messages, so nothing says whether pull request descriptions can have
+  lines like "Generated with Claude Code". I've been leaving them out of PR
+  descriptions, but no rule says so.
+
+  Should I add "Never add attribution lines to PR titles or descriptions" to
+  CLAUDE.md and push it to the same PR?
+
+❯ good catch, let's avoid to mention Generated with Claude Code in the PR also
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ ts-reviewer(Review staged attribution rule)
+  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+⏺ I've made the change in two places and staged both:
+
+  - CLAUDE.md: a new line under "Pull requests": "Never add attribution lines
+    (e.g. "Generated with Claude Code") to PR titles or descriptions."
+  - pull_request_template.md (.github/pull_request_template.md): the first
+    checklist item now reads "…no attribution lines in commits or the PR
+    description". Before, it only mentioned commits.
+
+  ts-reviewer is checking the change now. When it finishes, I'll commit as docs:
+  forbid attribution in prs and push it to PR #2.
+
+› Message from ts-reviewer
+  ⚠️ Commit with care (one minor wording issue, nothing blocking)
+
+  I reviewed the staged diff:
+  `CLAUDE.md` and 
+  `.github/pull_request_template.md`.
+
+  [nit] .github/pull_request_template.md:21: The checklist says "no attribution
+  lines in commits or the PR description". It doesn't mention the PR title, but
+  CLAUDE.md:16 covers "PR titles or descriptions".
+    Why: The checklist doesn't fully match the rule. Someone going by the
+  template alone wouldn't be reminded to check the title.
+    Fix: Change it to "no attribution lines in commits, the PR title or the PR
+  description".
+
+  The rest is consistent. The new CLAUDE.md line has the same wording style as
+  the commit rule at CLAUDE.md:11. The checklist item still covers commits,
+  which matches CLAUDE.md:11. Neither file has any other mention of attribution
+  that would contradict the change. The diff is small and covers one topic, and
+  "docs: forbid attribution in prs" is a valid Conventional Commits subject.
+
+  tsc: not applicable (no TS/JS changed, no exercise folder touched)
+  tests: not applicable (no TS/JS changed, no exercise folder touched)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Agent "Review staged attribution rule" finished · 8s
+⏺ I committed the no-attribution rule and pushed it to PR #2
+  (https://github.com/leandrocunha/audacity-assesment/pull/2).
+
+  ts-reviewer returned ⚠️ Commit with care with one small note: the template's
+  checklist didn't mention the PR title, while CLAUDE.md does. I fixed that
+  before committing, so the item now reads "…no attribution lines in commits,
+  the PR title or the PR description".
+
+  PR #2 now has three commits:
+
+  f0b30f3 docs: forbid attribution in prs
+  617cfb9 docs: require conventional pr titles
+  1b367d1 docs: add pull request template
+
+  It's ready for you to review and merge.
+
+❯ it's merged, let check the @07-utils-review/src/formatDuration.ts function
+  ⎿  Read 07-utils-review/src/formatDuration.ts (17 lines)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I updated main with your merge and ran formatDuration on a set of inputs. Only
+  the plain minutes-and-seconds cases come out right:
+
+  ┌────────────┬────────────────┬───────────────────────────────────────────┐
+  │ Input (ms) │     Output     │                  Problem                  │
+  ├────────────┼────────────────┼───────────────────────────────────────────┤
+  │ 3_723_000  │ "62m 3s"       │ No hours. The doc comment's example says  │
+  │            │                │ "1h 2m 3s"                                │
+  ├────────────┼────────────────┼───────────────────────────────────────────┤
+  │ 3_600_000  │ "60m 0s"       │ No hours                                  │
+  ├────────────┼────────────────┼───────────────────────────────────────────┤
+  │ 86_400_000 │ "1440m 0s"     │ No hours                                  │
+  ├────────────┼────────────────┼───────────────────────────────────────────┤
+  │ 59_500     │ "60s"          │ Seconds round up to 60 without carrying   │
+  │            │                │ into minutes                              │
+  ├────────────┼────────────────┼───────────────────────────────────────────┤
+  │ 119_600    │ "1m 60s"       │ Same rounding problem                     │
+  ├────────────┼────────────────┼───────────────────────────────────────────┤
+  │ -5_000     │ "-1m -5s"      │ Math.floor goes the wrong way for         │
+  │            │                │ negatives                                 │
+  ├────────────┼────────────────┼───────────────────────────────────────────┤
+  │ NaN        │ "NaNm NaNs"    │ Invalid input isn't rejected              │
+  ├────────────┼────────────────┼───────────────────────────────────────────┤
+  │ Infinity   │ "Infinitym     │ Same                                      │
+  │            │ NaNs"          │                                           │
+  └────────────┴────────────────┴───────────────────────────────────────────┘
+
+  These are fine: 125_000 → "2m 5s", 42_000 → "42s", and 0 → "0s".
+
+  Proposed fix:
+  - Rounding: round to whole seconds first, then split into hours, minutes and
+    seconds. That removes the 60s bug, because the carry happens naturally.
+  - Hours: add h when the duration is an hour or more.
+  - Bad input: throw a RangeError for negative numbers, NaN and Infinity, the
+    same way chunk now does.
+  - Tests: add one for each row in the table.
+
+  I need one decision from you: how should a zero in the middle look, e.g. at
+  3,605,000 ms?
+
+  - Keep every unit after the largest one (my recommendation): "1h 0m 5s", and
+    "1h 0m 0s" for exactly one hour. This matches the current style, which
+    already prints "2m 0s".
+  - Drop zero units: "1h 5s" and "1h". Shorter, but less consistent with the
+    current output.
+
+  Tell me which one you want, and I'll fix it on a branch, run ts-reviewer, and
+  open a pull request, the same way we did for chunk.
+
+❯ keep every unit to be more clear to the users
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ ts-reviewer(Review staged formatDuration fix)
+  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+⏺ I rewrote formatDuration on a new branch, fix/format-duration, and kept every
+  unit as you asked:
+
+  - Rounding: rounds to whole seconds first, then splits into hours, minutes and
+    seconds. 119_600 now gives "2m 0s", not "1m 60s".
+  - Hours: shown once the duration reaches an hour. 3_723_000 now gives "1h 2m
+    3s", which matches the doc example.
+  - Zero units: every unit below the largest one is shown, so "1h 0m 5s" and "1h
+    0m 0s".
+  - Bad input: throws a RangeError for negative numbers, NaN and Infinity.
+  - Docs: the doc comment has a new "1h 0m 5s" example and a @throws note.
+  - Tests: they cover every case from the earlier table, plus rounding at the
+    edges. Examples are 499 → "0s", 500 → "1s" and 3_599_500 → "1h 0m 0s".
+
+  All 29 tests pass and tsc reports no errors. ts-reviewer is reviewing the
+  change now.
+
+  When the review comes back, I'll commit as fix(utils): add hours and fix
+  rounding in formatDuration, push the branch and open a pull request, fixing
+  anything it flags first.
+
+› Message from ts-reviewer
+  Ready to commit (the format's verdict emoji is left out because emojis are off
+  in this environment)
+
+  The fix is correct. I traced every example and the edge cases by hand and also
+  ran the arithmetic in node. The tests catch the old behaviour: 3_723_000,
+  119_600, 59_500 and the cases that should throw would all fail against the
+  previous code. The commit is small and focused: two staged files, 
+  `07-utils-review/src/formatDuration.ts`
+  and its test. That matches the "fix(utils): add hours and fix rounding in
+  formatDuration" message.
+
+  Findings (none block the commit):
+
+  [api] 07-utils-review/src/formatDuration.ts:13: negative input now throws,
+  where before it returned a string.
+    Why: any caller passing a negative value, for example a clock-skew
+  difference like `end - start` = -3, used to get "-0s" or "-1m -5s" and will
+  now get an uncaught RangeError. Inside this folder the only importer is the
+  re-export in `src/utils.ts`, so nothing here breaks. Outside callers would.
+    Fix: no code change. This is the change you meant to make, so consider
+  calling it out in the commit body. Strictly, under Conventional Commits it is
+  a breaking change (`!` / `BREAKING CHANGE:`). For an exercise repo, a sentence
+  is enough.
+
+  [nit] 07-utils-review/src/formatDuration.ts:25: very large finite values print
+  in exponent form.
+    Why: formatDuration(Number.MAX_VALUE) returns "4.99359204128421e+301h 40m
+  48s". Values above about 9e18 ms also lose precision in the hours. This is not
+  realistic for durations.
+    Fix: ignore it, or note in the JSDoc that input above
+  Number.MAX_SAFE_INTEGER is out of range.
+
+  [nit] 07-utils-review/src/formatDuration.test.ts:37: the cases that should
+  throw only check positive infinity.
+    Why: negative infinity is already rejected by `ms < 0` and
+  `Number.isFinite`, so there is no bug. Adding it just documents the contract
+  fully. A sub-second negative such as -0.4 would also be worth a case, to pin
+  down that it throws rather than rounding to "0s".
+    Fix: add `Number.NEGATIVE_INFINITY` and `-0.4` to the `it.each` list
+  (optional).
+
+  Other edge cases I checked that behave correctly:
+  - -0 gives "0s".
+  - 1500 and 2500 give "2s" and "3s", because Math.round rounds halves up.
+  - Rounding carries correctly at the minute and hour boundaries.
+  - The output agrees with all four JSDoc examples.
+  - The type stays `number` → `string`, with no `any`, casts or `!`.
+
+  tsc: `npx tsc -p . --noEmit` passed with no errors (exit 0).
+  Tests: `npm test` (vitest run) passed, 4 files and 29 tests.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Agent "Review staged formatDuration fix" finished · 24s
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I committed the formatDuration fix and opened the pull request:
+  https://github.com/leandrocunha/audacity-assesment/pull/3
+
+  ts-reviewer said it was ready to commit and gave three non-blocking notes:
+  - Test gaps: it suggested two more invalid inputs, -0.4 and negative infinity.
+    I added both, so there are now 31 tests. They pass and tsc reports no
+    errors.
+  - Negative input now throws: before, it returned a malformed string. That
+    breaks any caller passing a value like end - start that can come out
+    negative. I put this under "Behaviour changes" in the PR description and
+    didn't mark the commit as a breaking change. That matches how the same kind
+    of change in chunk was handled.
+  - Huge inputs: values far beyond any realistic duration print hours in
+    exponent form, like 4.99e+301h …. I left this alone because no real duration
+    gets that big.
+
+  The commit is fix(utils): add hours and fix rounding in formatDuration. The PR
+  description follows the new template and includes a before-and-after table,
+  with no attribution lines. It's ready for you to review and merge.
+
+❯ now could you export our conversation in put it in a md file inside a doc
+  folder?
+
+⏺ Write(doc/conversation.md)
+  ⎿  Wrote 152 lines to doc/conversation.md
+       1 # Conversation log: utils refactor and project standards
+       2
+       3 Working session with Claude Code on `07-utils-review`, exported
+         on 2026-12-10.
+       4 User messages are quoted as typed. Claude's replies are condense
+         d to what was done, what was found and what was decided. Tool ou
+         tput is left out.
+       5
+       6 ---
+       7
+     … +145 lines (ctrl+o to expand)
+
+⏺ Written for: you, as a record of this session. It could also be read by
+  whoever reviews the assessment if it goes into the repo.
+
+  I wrote the conversation to doc/conversation.md. It's a condensed log, not a
+  word-for-word copy:
+  - Your messages: quoted exactly as you typed them.
+  - My replies: condensed to what I did, what I found and what you decided. Tool
+    output is left out.
+  - Decisions: a table at the end lists each decision and the file it lives in.
+
+  Claude Code can't produce a raw transcript from inside the session, so I wrote
+  this from the conversation. For the full raw session, you can run /export in
+  Claude Code yourself.
+
+  I left out your email address and internal details like agent IDs. The file
+  does mention your GitHub username and the repo link.
+
+  The file isn't committed yet. Your local copy is on the fix/format-duration
+  branch (PR #3), and this doesn't belong in that PR. The repo is public, so
+  once committed, the log will be visible to anyone. If you want it in the repo,
+  I'd put it on its own branch and open a pull request as docs: add session
+  conversation log.
+
+  Should I do that?
+
+❯ ye
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ ts-reviewer(Review staged conversation log)
+  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+⏺ I created a new branch, docs/conversation-log, from the latest main and staged
+  doc/conversation.md there. ts-reviewer is checking it now. I asked it to
+  confirm the facts match the repo and to flag any private data, since the repo
+  is public.
+
+  When it's done, I'll commit as docs: add session conversation log, push the
+  branch and open the pull request. If it flags anything, I'll fix that first.
+
+› Message from ts-reviewer
+  ⚠️ Commit with care. The log is accurate and contains no private data. One
+  thing you told me doesn't match the repo, and there are two small nits.
+
+  I reviewed the staged diff, which adds only
+  `doc/conversation.md` (152
+  lines, Markdown only). The commit is small and focused.
+
+  **Your note about PR #3 doesn't match git.** PR #3 is already merged. `main`
+  and `origin/main` both point to `dc532a2 Merge pull request #3 from
+  leandrocunha/fix/format-duration`, and `docs/conversation-log` is branched
+  from that commit. `07-utils-review/src/formatDuration.ts` on this branch is
+  already the new version (hours, `RangeError`). So main does not have the old
+  `formatDuration`. Either the merge happened after you last checked, or your
+  local refs moved. This doesn't make the log wrong, because section 8 only says
+  PR #3 was "opened". It does mean the log is now missing a step.
+
+  **Findings**
+
+  [nit] doc/conversation.md:128: Section 8 ends at "opened **PR #3**", but
+  sections 6 and 7 both end with "The user merged it." PR #3 was merged in
+  `dc532a2`.
+    Why: a reader would think the `formatDuration` fix is still pending when it
+  is already on main.
+    Fix: add "The user merged it." if the merge was part of this session.
+
+  [nit] doc/conversation.md:148: The Decisions row says "don't commit on ❌".
+  `CLAUDE.md` says "Don't commit while its verdict is ❌ … unless the user says
+  to."
+    Why: the summary drops the user-override exception.
+    Fix: add "unless the user says to".
+
+  **Privacy (public repo):** nothing to fix.
+  - No emails, tokens, keys, session IDs or internal IDs. A regex scan for
+  emails, `gh*_`/`sk-` tokens, "Bearer" and long hex strings found nothing.
+  - The only identifiers are the GitHub handle and the repo URL
+  `github.com/leandrocunha/audacity-assesment`, which are already public as the
+  origin remote.
+  - The author email appears in commit metadata only, not in this file.
+  - Line 15 mentions a Postman MCP server and an HTTP 401 from the artifacts
+  server. That reveals no credentials, just tooling details you may or may not
+  want public.
+
+  **Facts checked against the repo, all correct:**
+  - Every commit subject quoted matches `git log`.
+  - PR numbers and branch names match.
+  - File names match: `src/{slugify,formatDuration,parseIsoDate,chunk}.ts`,
+  their `*.test.ts` files and the `utils.ts` barrel.
+  - The other files exist as described: `.claude/agents/ts-reviewer.md`,
+  `.github/pull_request_template.md` (sections and checklist wording) and
+  `.gitignore` (`node_modules/`, `.DS_Store`, `*.zip`).
+  - The rules quoted match `CLAUDE.md`: Conventional Commits, small commits,
+  short messages, no attribution in commits, PR titles or descriptions, and
+  conventional PR titles.
+  - The `formatDuration` behaviour and examples match the source and the JSDoc.
+  - The `-0.4` and negative-infinity test cases exist.
+  - "31 tests passed" matches.
+
+  tsc: not run. The diff has no TS/JS, so no exercise folder is touched.
+  Tests: I ran `npm test` in `07-utils-review` only to check the "31 tests"
+  claim: 4 files and 31 tests passed.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Agent "Review staged conversation log" finished · 28s
+
+⏺ Update(doc/conversation.md)
+  ⎿  Added 1 line, removed 1 line
+      129    - Negative input now throws, which changes behaviour for cal
+           lers. This was documented in the PR.
+      130    - Huge values print in exponent form. Ignored as unrealistic
+           .
+      131    - It suggested test cases for `-0.4` and negative infinity,
+           which were added.
+      132 -- **Result:** 31 tests passed. Committed `fix(utils): add hour
+          -s and fix rounding in formatDuration` and opened **PR #3**, wh
+          -ich has a before-and-after table.                             
+      132 +- **Result:** 31 tests passed. Committed `fix(utils): add hour
+          +s and fix rounding in formatDuration` and opened **PR #3**, wh
+          +ich has a before-and-after table. The user merged it.         
+      133 
+      134  ## 9. Export
+      135 
+
+⏺ Update(doc/conversation.md)
+  ⎿  Added 1 line, removed 1 line
+      146  | One function per file, each with its own `*.test.ts`. `utils
+           .ts` re-exports them | `07-utils-review/src/` |
+      147  | Conventional Commits; small commits; short messages | `CLAUD
+           E.md` |
+      148  | No attribution lines in commits, PR titles or PR description
+           s | `CLAUDE.md`, PR template |
+      149 -| Run `ts-reviewer` before every commit; don't commit on ❌ | 
+          -`CLAUDE.md`, `.claude/agents/ts-reviewer.md` |                
+      149 +| Run `ts-reviewer` before every commit; don't commit on ❌ un
+          +less the user says to | `CLAUDE.md`, `.claude/agents/ts-review
+          +er.md` |                                                      
+      150  | PR titles follow Conventional Commits | `CLAUDE.md`, PR temp
+           late |
+      151  | Invalid arguments to helpers throw a `RangeError` | `chunk.t
+           s`, `formatDuration.ts` |
+      152  | `formatDuration` shows every unit below the largest one (`1h
+            0m 5s`) | `formatDuration.ts` |
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I committed the conversation log and opened its pull request:
+  https://github.com/leandrocunha/audacity-assesment/pull/4
+
+  ts-reviewer returned ⚠️ Commit with care with two small notes, and I fixed
+  both before committing:
+  - PR #3: the log didn't say PR #3 had been merged. I checked on GitHub that it
+    was, and added "The user merged it."
+  - Reviewer rule: the decisions table left out the exception in the ts-reviewer
+    rule. It now reads "don't commit on ❌ unless the user says to".
+
+  The reviewer also checked the private data and facts:
+  - Private data: none found. The only identifiers are your GitHub username and
+    the repo link, which are already public.
+  - Facts: every commit subject, PR number, file name and rule in the log
+    matches the repo.
+
+  One thing you might not want public: the log mentions the Postman and
+  artifacts sign-in problems from the start of the session. They don't include
+  any credentials. I can remove that line before you merge if you'd rather not
+  have it.
+
+  The commit is docs: add session conversation log on branch
+  docs/conversation-log. The PR description follows the template, with no
+  attribution lines. It's ready for you to review and merge.
