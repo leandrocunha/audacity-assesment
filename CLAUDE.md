@@ -13,3 +13,4 @@
 ## Pull requests
 
 - PR titles follow the same Conventional Commits format as commit subjects, e.g. `fix(utils): reject invalid chunk sizes`.
+- Never add attribution lines (e.g. "Generated with Claude Code") to PR titles or descriptions.

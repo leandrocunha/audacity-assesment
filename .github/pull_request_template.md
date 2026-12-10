@@ -18,7 +18,7 @@
 
 ## Checklist
 
-- [ ] PR title and commits follow Conventional Commits; commits are small and have no attribution lines
+- [ ] PR title and commits follow Conventional Commits; commits are small; no attribution lines in commits, the PR title or the PR description
 - [ ] `ts-reviewer` run on the change, with no `❌` verdict left unresolved
 - [ ] `npx tsc -p . --noEmit` passes (run inside each changed exercise folder, e.g. `07-utils-review/`)
 - [ ] `npm test` passes (same folder)
