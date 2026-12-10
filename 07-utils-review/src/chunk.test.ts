@@ -9,4 +9,15 @@ describe("chunk", () => {
   it("returns an empty array for empty input", () => {
     expect(chunk([], 3)).toEqual([]);
   });
+
+  it.each([0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])(
+    "throws a RangeError for size %s",
+    (size) => {
+      expect(() => chunk([1, 2, 3], size)).toThrow(RangeError);
+    },
+  );
+
+  it("validates size even for an empty array", () => {
+    expect(() => chunk([], 0)).toThrow(RangeError);
+  });
 });
