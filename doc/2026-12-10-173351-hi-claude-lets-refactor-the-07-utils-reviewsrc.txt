@@ -8,9 +8,6 @@
   helpers in a different files, one function per file
   ⎿  Read 07-utils-review/src/utils.ts (61 lines)
 
-∷ Failed to authenticate. API Error: 401 OAuth access token has expired.
-  Re-authenticate to continue.
-
 ❯ <ide_opened_file>The user opened the file
   07-utils-review/package.json
   in the IDE. This may or may not be related to the current
@@ -30,15 +27,8 @@
   Ran 1 shell command (ctrl+o to expand)
 
 ⏺ Re-authenticating: I can't do that from here. This session is non-interactive,
-  so I can't run the sign-in flow.
-  - Postman: I tried to reconnect with your existing sign-in, but no Postman
-    tools came back. To sign in again, run /mcp in an interactive Claude Code
-    session, or claude mcp in a terminal, and authorize the Postman server.
-  - claude-artifacts: It rejected the session credential (HTTP 401). It should
-    reconnect by itself when the session credential is refreshed. If it doesn't,
-    restart the session or check it under /mcp.
-
-  Neither one is needed for the refactor, so I went ahead with that.
+  so I can't run the sign-in flow. It isn't needed for the refactor, so I went
+  ahead with that.
 
   Refactor: each helper now has its own file in src/:
   - slugify.ts (src/slugify.ts)
@@ -1036,9 +1026,8 @@
   `github.com/leandrocunha/audacity-assesment`, which are already public as the
   origin remote.
   - The author email appears in commit metadata only, not in this file.
-  - Line 15 mentions a Postman MCP server and an HTTP 401 from the artifacts
-  server. That reveals no credentials, just tooling details you may or may not
-  want public.
+  - Line 15 mentions tooling sign-in problems. That reveals no credentials,
+  just details about the setup that you may or may not want public.
 
   **Facts checked against the repo, all correct:**
   - Every commit subject quoted matches `git log`.
@@ -1119,8 +1108,8 @@
   - Facts: every commit subject, PR number, file name and rule in the log
     matches the repo.
 
-  One thing you might not want public: the log mentions the Postman and
-  artifacts sign-in problems from the start of the session. They don't include
+  One thing you might not want public: the log mentions the tooling sign-in
+  problems from the start of the session. They don't include
   any credentials. I can remove that line before you merge if you'd rather not
   have it.
 

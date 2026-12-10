@@ -12,7 +12,7 @@ User messages are quoted as typed. Claude's replies are condensed to what was do
 > could you re-autentticate?
 
 **Claude:**
-- **Re-authentication:** not possible from a non-interactive session. The Postman MCP server had to be signed in again with `/mcp` or `claude mcp`. The artifacts server rejected the session credential (HTTP 401) and would retry once the credential refreshed.
+- **Re-authentication:** not possible from a non-interactive session, and not needed for the refactor.
 - **Refactor:** moved `slugify`, `formatDuration`, `parseIsoDate` and `chunk` into their own files in `src/`. `utils.ts` became a barrel that re-exports them, so existing imports kept working. 8 tests passed and `tsc` was clean.
 - **Bugs found but not fixed yet:**
   - `formatDuration` has no hours.
